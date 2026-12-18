@@ -97,21 +97,50 @@ function initHome() {
   });
   root.addEventListener('click', (e) => { if (drag.moved > 6) { e.preventDefault(); e.stopPropagation(); } }, true);
   root.addEventListener('dragstart', (e) => e.preventDefault());
+  // click a gallery image -> it opens on its own (lightbox); a drag is not a click (see the capture listener above)
+  const lb = $('#lb'), lbCard = lb.querySelector<HTMLElement>('.lb-card')!, lbImg = lb.querySelector('img')!;
+  document.body.appendChild(lb); // out of the page column, so no transformed ancestor can trap the fixed overlay
+  let lbTimer = 0;
+  const AR: Record<string, number> = { landscape: 645 / 484, square: 1, portrait: 387 / 484 }; // the gallery frames' shapes
+  function openLb(card: HTMLElement) {
+    const img = card.querySelector<HTMLImageElement>('img[data-full]'); if (!img) return;
+    const fmt = Object.keys(AR).find((f) => card.classList.contains(f)) || 'landscape';
+    clearTimeout(lbTimer);
+    lbImg.src = img.dataset.full!; lbImg.alt = img.dataset.title || '';
+    lb.setAttribute('aria-label', img.dataset.title || 'Image');
+    lbCard.style.setProperty('--arn', String(AR[fmt]));
+    lb.hidden = false; document.documentElement.classList.add('lb-lock');
+    requestAnimationFrame(() => requestAnimationFrame(() => lb.classList.add('on')));
+  }
+  function closeLb() {
+    if (lb.hidden) return;
+    lb.classList.remove('on'); document.documentElement.classList.remove('lb-lock');
+    lbTimer = window.setTimeout(() => { lb.hidden = true; }, reduce ? 0 : 260);
+  }
+  root.addEventListener('click', (e) => {
+    const card = (e.target as HTMLElement).closest<HTMLElement>('.card'); if (!card) return;
+    e.preventDefault(); openLb(card);
+  });
+  lb.addEventListener('click', closeLb);
+  const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') closeLb(); };
+  addEventListener('keydown', onKey);
+
   const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => build()) : null;
   ro?.observe(root);
 
   // Grid / Gallery switch
   const grid = $('#grid'), tabs = [...document.querySelectorAll<HTMLButtonElement>('.switch button')];
   function setView(v: string, introAnim = true) {
-    page.dataset.view = v; grid.hidden = v !== 'grid';
+    page.dataset.view = v; grid.hidden = v !== 'grid'; sessionStorage.setItem('h2-view', v); // remembered, so coming back from a work page reopens the same view
     tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.view === v)));
     if (v === 'gallery') { intro = introAnim; dirty = true; build(); intro = false; } // canvas was display:none, rebuild
   }
 
   tabs.forEach((t) => t.addEventListener('click', () => setView(t.dataset.view!)));
+  if (sessionStorage.getItem('h2-view') === 'grid') setView('grid', false);
   build(); intro = false; requestAnimationFrame(tick);
 
   // leaving the page (client-side navigation): stop the animation loop
-  document.addEventListener('astro:before-swap', () => { alive = false; ro?.disconnect(); }, { once: true });
+  document.addEventListener('astro:before-swap', () => { alive = false; ro?.disconnect(); removeEventListener('keydown', onKey); lb.remove(); document.documentElement.classList.remove('lb-lock'); }, { once: true });
 }
 document.addEventListener('astro:page-load', initHome);

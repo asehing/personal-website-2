@@ -43,7 +43,6 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 /* the hovered item is the active (dark) one and the other goes passive; with nothing hovered, Telegram is active */
 .menu>*{background:var(--chip);border:1px solid transparent;color:var(--dis);transition:background .2s,color .2s,border-color .2s,box-shadow .2s}
 .menu>*:hover,.menu>*:focus-visible,.menu:not(:has(>*:hover,>*:focus-visible)) .m-on{background:#27272a;border-color:#52525c;box-shadow:0 0 0 1px #262626;color:var(--panel)}
-.m-off{cursor:default}
 .contact:hover .menu,.contact:focus-within .menu{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
 .contact::after{content:"";position:absolute;left:-8px;right:-8px;top:100%;height:8px} /* hover bridge to the menu */
 
@@ -159,7 +158,7 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 /* ---------- about page (Figma "home - about") ---------- */
 /* values rings: 380 / 260 / 140px circles centred in a 480px-high block, labels 19px below each ring's top, "Clarity" centred */
 .rings{position:relative;aspect-ratio:398/480}
-.ring{position:absolute;left:50%;top:50%;border:1px solid #e4e4e3;border-radius:50%;transform:translate(-50%,-50%);display:flex;justify-content:center;
+.ring{position:absolute;left:50%;top:50%;border:1px solid var(--line);border-radius:50%;transform:translate(-50%,-50%);display:flex;justify-content:center;
   color:var(--mute);letter-spacing:-.02em;background:#fff;isolation:isolate}
 /* hover: the ring fills with 45° hatching (1px #e4e4e3 lines every 16px); the white inner rings cover the rest, so only the band shows */
 .ring::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;opacity:0;
@@ -180,3 +179,48 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .exp .ext{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .exp b+span{color:var(--mute);letter-spacing:-.02em}
 .when{text-align:right;white-space:nowrap}
+
+/* ---------- work detail (Figma "home - gallery" 2300-19542): 398px column + full-width image grid ---------- */
+.page>.wk{width:100%;display:flex;flex-direction:column;align-items:center}
+.wk>*{width:var(--w)}
+.wk-cover{padding-bottom:32px}
+.wk-cover img{width:100%;height:auto;aspect-ratio:398/404}
+.wk-info{display:flex;flex-direction:column;gap:24px}
+.wk-pre{white-space:pre-line}
+.wk>.wk-shots{width:100%;display:grid;grid-template-columns:1fr 1fr;gap:32px;padding:64px 32px 32px;max-width:1680px}
+.wk-shot img{width:100%;height:auto;aspect-ratio:792/594}
+.wk-end{display:flex;flex-direction:column;gap:24px;padding:16px 0 8px}
+.wk-next{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--ink)}
+.wk-next span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.wk-next svg{width:16px;height:10px;color:var(--mute);transition:transform .3s var(--ease)}
+a.wk-next:hover svg{transform:translateX(3px)}
+@media (max-width:760px){.wk>.wk-shots{grid-template-columns:1fr;gap:16px;padding:40px 16px 24px}}
+
+/* ---------- gallery lightbox (Figma 2301-24391): grey 40% veil, one white card 584.16px high, width follows the image's format ---------- */
+.lb{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:rgba(159,159,169,.4);cursor:zoom-out;
+  opacity:0;transition:opacity .26s var(--ease)}
+.lb.on{opacity:1}
+.lb[hidden]{display:none}
+.lb-card{--pad:10.84px;--h:min(584.16px,calc(100dvh - 48px));margin:0;padding:calc(var(--pad) - 1px);background:#fff;border:1px solid var(--line);border-radius:17.09px;
+  transform:scale(.96);transition:transform .5s var(--ease)}
+.lb.on .lb-card{transform:none}
+.lb-in{display:block;height:min(calc(var(--h) - 2 * var(--pad)),calc((100vw - 32px - 2 * var(--pad)) / var(--arn,1)));aspect-ratio:var(--arn,1);border-radius:9.3px;overflow:hidden;background:#fff}
+.lb-in img{width:100%;height:100%;object-fit:cover}
+.lb-lock,.lb-lock body{overflow:hidden}
+@media (prefers-reduced-motion:reduce){.lb,.lb-card{transition:none}}
+
+
+/* ---------- first-visit loader (Figma 2304-25444; motion after kopetzki.law, see scripts/loader.ts) ---------- */
+.loader{display:none}
+.loading .loader,.loader.ld-on{position:fixed;inset:0;z-index:1000;display:flex;align-items:center;padding:0 64px;background:#fff;color:#09090b}
+.loading,.loading body{overflow:hidden}
+.loading .top{opacity:0} /* the navbar drops in after the loader (first-visit) */
+.ld-row{flex:1;display:flex;justify-content:space-between;align-items:center;gap:24px;font-size:24px;line-height:1.1;letter-spacing:0}
+.ld-left{display:flex;gap:88px}
+.ld-item{display:block;white-space:nowrap;clip-path:inset(0% 0% 100% 0%)}
+.ld-m{color:var(--mute)}
+.ld-num{font-variant-numeric:tabular-nums}
+@media (max-width:760px){.loading .loader,.loader.ld-on{padding:0 16px}.ld-row{font-size:18px}.ld-left{gap:16px}}
+/* an odd last image sits centred on its own row (Figma: SKN/DRP's 11th image) */
+.wk-shot:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 16px)}
+@media (max-width:760px){.wk-shot:last-child:nth-child(odd){width:100%}}

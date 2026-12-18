@@ -1,0 +1,38 @@
+---
+// Project detail page (Figma "home - gallery", node 2300-19542), opened from a row in the home Grid view.
+import Base from '../../layouts/Base.astro';
+import { PROJECTS, workHref, type Project } from '../../lib/projects';
+
+export function getStaticPaths() {
+  return PROJECTS.filter((p) => p.detail).map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+const { p } = Astro.props as { p: Project };
+const d = p.detail!;
+const i = PROJECTS.indexOf(p);
+const next = PROJECTS[(i + 1) % PROJECTS.length];
+const nextHref = next === p ? undefined : workHref(next);
+const NextTag = nextHref ? 'a' : 'div';
+---
+<Base title={`${p.name} — Ase Hing, Visual Designer`} description={d.info[0]?.text.slice(0, 155) ?? p.name}>
+  <main class="wk">
+    <div class="wk-cover reveal"><img src={d.cover} alt={`${p.name} cover`} width="398" height="404" /></div>
+
+    <div class="wk-info">
+      <div class="blk reveal"><p class="lbl">Brand</p><p class="txt">{p.name}</p></div>
+      <div class="blk reveal"><p class="lbl">Year</p><p class="txt">{d.year}</p></div>
+      {d.info.map((b) => <div class="blk reveal"><p class="lbl">{b.label}</p><p class="txt wk-pre">{b.text}</p></div>)}
+    </div>
+
+    <section class="wk-shots" aria-label={`${p.name} images`}>
+      {d.shots.map((s, n) => <figure class="wk-shot reveal"><img src={s} alt={`${p.name} — ${n + 1}`} width="792" height="594" loading={n < 2 ? undefined : 'lazy'} decoding="async" /></figure>)}
+    </section>
+
+    <div class="wk-end">
+      <div class="blk reveal"><p class="lbl">Next project</p>
+        <NextTag class="wk-next" href={nextHref}><span>{next.name}</span>
+          <svg viewBox="0 0 448 512" width="10" height="10" aria-hidden="true"><path fill="currentColor" d="M438.6 278.6c12.5-12.5 12.5-32.8 0-45.3l-160-160c-12.5-12.5-32.8-12.5-45.3 0s-12.5 32.8 0 45.3L338.8 224 32 224c-17.7 0-32 14.3-32 32s14.3 32 32 32l306.7 0L233.4 393.4c-12.5 12.5-12.5 32.8 0 45.3s32.8 12.5 45.3 0l160-160z"/></svg>
+        </NextTag>
+      </div>
+    </div>
+  </main>
+</Base>

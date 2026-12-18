@@ -68,7 +68,11 @@ function reveal() {
   els.forEach((el) => io.observe(el));
   setTimeout(() => els.forEach((el) => { const r = el.getBoundingClientRect(); if (r.height && r.top < innerHeight) el.classList.add('is-in'); }), 1200); // r.height: skip hidden blocks (Grid view) so they still reveal when shown
 }
-document.addEventListener('astro:page-load', reveal);
+// on the first visit the loader covers the page: its entrance waits until the loader lets go (scripts/loader.ts)
+document.addEventListener('astro:page-load', () => {
+  if (document.documentElement.classList.contains('loading')) addEventListener('h2:loaded', reveal, { once: true }); else reveal();
+});
 
 // first visit only: the navbar drops in (officecommun's nav-in)
-if (!reduce) { document.documentElement.classList.add('first-visit'); setTimeout(() => document.documentElement.classList.remove('first-visit'), 800); }
+const navIn = () => { document.documentElement.classList.add('first-visit'); setTimeout(() => document.documentElement.classList.remove('first-visit'), 800); };
+if (!reduce) { if (document.documentElement.classList.contains('loading')) addEventListener('h2:loaded', navIn, { once: true }); else navIn(); }

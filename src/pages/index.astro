@@ -1,17 +1,13 @@
 ---
 import Base from '../layouts/Base.astro';
 import { works, sized } from '../lib/content';
+import { PROJECTS, workHref } from '../lib/projects';
 
 const OLD_SITE = 'https://asehing.vercel.app'; // contact + case-study pages still live on the old site (repo asehing/asehing-site)
 const SIZES = { landscape: 207, square: 157, portrait: 126 };
 
 // Copy from the Figma design (home - gallery / home - grid). Not in the CMS yet.
 const SERVICE = ['Brand identities, campaigns, social media, and UI/UX —', 'one visual language, from logo to screens.', 'AI does the volume; I do the judgment.'];
-const GRID = [
-  { name: 'Arcania', imgs: ['arcania-1', 'arcania-2'] },
-  { name: 'Soma', imgs: ['soma-1', 'soma-2'] },
-  { name: 'SKN/DRP', imgs: ['skndrp-1', 'skndrp-2'] },
-];
 ---
 <Base title="Ase Hing — Freelance Visual Designer | Brand Identity, Social Media, UI/UX" description="Selected work by Ase Hing, freelance visual designer: logo &amp; brand identity, social media design, and UI/UX." view="gallery">
   <section class="about" aria-label="About">
@@ -35,7 +31,7 @@ const GRID = [
               <Tag class="card-in" href={w.caseStudy ? `${OLD_SITE}/work/${w.slug}` : undefined} draggable="false">
                 <span class="frame">
                   <img src={sized(w.image, 512)} srcset={`${sized(w.image, 512)} 512w, ${sized(w.image, 1024)} 1024w`}
-                    sizes={`${SIZES[w.format]}px`} alt="" width="512" decoding="async" loading={i < 6 ? undefined : 'lazy'} draggable="false" />
+                    sizes={`${SIZES[w.format]}px`} alt="" data-full={sized(w.image, 1024)} data-title={w.title} width="512" decoding="async" loading={i < 6 ? undefined : 'lazy'} draggable="false" />
                 </span>
                 <span class="cap"><b>{w.title}</b></span>
               </Tag>
@@ -45,17 +41,22 @@ const GRID = [
       </ul>
     </div>
 
+    <!-- Figma 2301-24391: a gallery image opens on its own, 584.16px high, width from its format -->
+    <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Image" hidden>
+      <figure class="lb-card"><span class="lb-in"><img alt="" /></span></figure>
+    </div>
+
     <div class="grid" id="grid" hidden>
-      {GRID.map((p) => (
-        <div class="g-row reveal">
+      {PROJECTS.map((p) => { const Row = workHref(p) ? 'a' : 'div'; return (
+        <Row class="g-row reveal" href={workHref(p)}>
           {p.imgs.map((img, i) => (
             <figure class="g-col">
               <figcaption><span>{i === 0 ? p.name : ''}</span><span>{i + 1}</span></figcaption>
               <div class="shot"><span class="in"><img src={`/_home2/grid/${img}.webp`} alt={`${p.name} — ${i + 1}`} width="375" height="394" loading="lazy" decoding="async" /></span></div>
             </figure>
           ))}
-        </div>
-      ))}
+        </Row>
+      ); })}
     </div>
   </main>
 </Base>
