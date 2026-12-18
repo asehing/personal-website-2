@@ -101,10 +101,18 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .grid{display:flex;flex-direction:column;gap:32px}
 .g-row{display:flex;gap:11px}
 .g-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;gap:8px}
+/* hover a project row: it stays selected, the other rows fade to 30% (Figma 2297-5643; timing from gilhuybrecht.com).
+   The fade is on the columns, not the row, so it doesn't fight the row's .reveal opacity transition. */
+.g-col{transition:opacity .2s cubic-bezier(.23,1,.32,1)}
+@media (hover:hover){.grid:has(.g-row:hover) .g-row:not(:hover) .g-col{opacity:.3}}
 .g-col figcaption{display:flex;justify-content:space-between;gap:12px;color:var(--mute);letter-spacing:-.02em}
 .shot{aspect-ratio:194/203;padding:3px;border:1px solid var(--line);border-radius:4.6px}
 .shot .in{display:block;width:100%;height:100%;border-radius:2.5px;overflow:hidden;background:#fff}
 .shot img{width:100%;height:100%;object-fit:cover}
+/* morph between Grid and Gallery: a floating copy of a shot/card (scripts/home2.ts) */
+.flyer{position:fixed;z-index:5;padding:3px;border:1px solid var(--line);border-radius:4.6px;background:#fff;pointer-events:none}
+.flyer .in{position:relative;display:block;width:100%;height:100%;border-radius:2.5px;overflow:hidden}
+.flyer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .page[data-view=grid] .gal{display:none}
 .page[data-view=gallery] .grid{display:none}
 .page[data-view=grid] .work{flex:0 0 auto}
@@ -155,15 +163,23 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 /* values rings: 380 / 260 / 140px circles centred in a 480px-high block, labels 19px below each ring's top, "Clarity" centred */
 .rings{position:relative;aspect-ratio:398/480}
 .ring{position:absolute;left:50%;top:50%;border:1px solid #e4e4e3;border-radius:50%;transform:translate(-50%,-50%);display:flex;justify-content:center;
-  color:var(--mute);letter-spacing:-.02em}
+  color:var(--mute);letter-spacing:-.02em;background:#fff;isolation:isolate}
+/* hover: the ring fills with 45° hatching (1px #e4e4e3 lines every 16px); the white inner rings cover the rest, so only the band shows */
+.ring::before{content:"";position:absolute;inset:0;z-index:-1;border-radius:50%;opacity:0;
+  /* one 22.63px tile = one 16px period of the 45° stripes in both axes, so the pattern slides seamlessly */
+  background:repeating-linear-gradient(-45deg,transparent 0 15px,#e4e4e3 15px 16px) -45.25px 0/22.627px 22.627px;
+  transition:opacity .35s ease,background-position .7s var(--ease)}
+.ring:hover::before{opacity:1;background-position:0 0} /* on hover the lines slide in two stripes and settle, then stay still */
+@media (prefers-reduced-motion:reduce){.ring::before{transition:opacity .2s}}
 .ring.r0{width:95.48%;aspect-ratio:1;padding-top:18px}
 .ring.r1{width:65.33%;aspect-ratio:1;padding-top:18px}
 .ring.r2{width:35.18%;aspect-ratio:1;align-items:center}
 .profile{display:flex;flex-direction:column;gap:24px;padding:24px 0 56px;border-top:1px solid var(--line)}
-.doing{display:flex;flex-direction:column;gap:4px}
+.doing{display:flex;flex-direction:column;gap:2px}
 .exp{display:flex;flex-direction:column;gap:6px;line-height:21px}
 .exp li{display:flex;justify-content:space-between;gap:12px}
 .exp li>span:first-child{display:flex;flex-direction:column}
 .exp b{font-weight:400}
+.exp .ext{color:inherit;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
 .exp b+span{color:var(--mute);letter-spacing:-.02em}
 .when{text-align:right;white-space:nowrap}

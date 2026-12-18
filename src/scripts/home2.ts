@@ -102,12 +102,69 @@ function initHome() {
 
   // Grid / Gallery switch
   const grid = $('#grid'), tabs = [...document.querySelectorAll<HTMLButtonElement>('.switch button')];
-  function setView(v: string) {
+  function setView(v: string, introAnim = true) {
     page.dataset.view = v; grid.hidden = v !== 'grid';
     tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.view === v)));
-    if (v === 'gallery') { intro = true; dirty = true; build(); intro = false; } // canvas was display:none, rebuild with the intro
+    if (v === 'gallery') { intro = introAnim; dirty = true; build(); intro = false; } // canvas was display:none, rebuild
   }
-  tabs.forEach((t) => t.addEventListener('click', () => setView(t.dataset.view!)));
+
+  // Morph between the views (like gilhuybrecht.com): the six Grid shots and six gallery cards near the centre of the
+  // canvas are paired; a floating copy of each flies from where it was to where its partner is, cross-fading its image,
+  // while the rest of the new view fades in around them. The gallery is frozen (velocity 0) while this runs.
+  const MORPH_MS = 700, EASE = 'cubic-bezier(.22,1,.36,1)';
+  let busy = false;
+  const rect = (el: Element) => el.getBoundingClientRect();
+  const gridShots = () => [...grid.querySelectorAll<HTMLElement>('.shot')];
+  function galleryCards() {
+    const g = rect(root), cx = g.left + g.width / 2, cy = g.top + g.height / 2;
+    return [...root.querySelectorAll<HTMLElement>('.scaler .card')]
+      .map((el) => ({ el, r: rect(el) }))
+      .filter(({ r }) => { const x = r.left + r.width / 2, y = r.top + r.height / 2; return x > g.left && x < g.right && y > g.top && y < g.bottom; }) // centre on the canvas
+      .sort((a, b) => Math.hypot(a.r.left + a.r.width / 2 - cx, a.r.top + a.r.height / 2 - cy) - Math.hypot(b.r.left + b.r.width / 2 - cx, b.r.top + b.r.height / 2 - cy))
+      .slice(0, 6).sort((a, b) => a.r.top - b.r.top || a.r.left - b.r.left) // pair in reading order so paths don't cross much
+      .map((c) => c.el);
+  }
+  function flyer(from: DOMRect, to: DOMRect, fromSrc: string, toSrc: string, delay: number) {
+    const f = document.createElement('div');
+    f.className = 'flyer';
+    f.innerHTML = `<span class="in"><img src="${fromSrc}" alt=""><img class="to" src="${toSrc}" alt=""></span>`;
+    Object.assign(f.style, { left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` });
+    document.body.appendChild(f);
+    const opts = { duration: MORPH_MS, delay, easing: EASE, fill: 'both' as FillMode };
+    f.animate([{ left: `${from.left}px`, top: `${from.top}px`, width: `${from.width}px`, height: `${from.height}px` },
+      { left: `${to.left}px`, top: `${to.top}px`, width: `${to.width}px`, height: `${to.height}px` }], opts);
+    f.querySelector('.to')!.animate([{ opacity: 0 }, { opacity: 1 }], { duration: MORPH_MS * 0.6, delay: delay + MORPH_MS * 0.2, easing: 'ease', fill: 'both' });
+    return f;
+  }
+  const imgOf = (el: HTMLElement) => { const i = el.querySelector('img')!; return i.currentSrc || i.src; };
+  const fade = (el: HTMLElement, delay: number, ms = 400) => el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: ms, delay, easing: 'ease', fill: 'backwards' });
+
+  async function morph(v: string) {
+    if (busy || page.dataset.view === v) return;
+    if (reduce) { setView(v); return; }
+    busy = true; vel.x = vel.y = 0;
+    const toGallery = v === 'gallery';
+    const fromEls = toGallery ? gridShots() : galleryCards();
+    const from = fromEls.map((el) => ({ r: rect(el), src: imgOf(el) }));
+    setView(v, false);
+    if (!toGallery) grid.querySelectorAll<HTMLElement>('.reveal').forEach((r) => { r.style.transition = 'none'; r.classList.add('is-in'); r.offsetWidth; r.style.transition = ''; });
+    const toEls = toGallery ? galleryCards() : gridShots();
+    const n = Math.min(from.length, toEls.length);
+    const pairs = toEls.slice(0, n).map((el, i) => ({ el, r: rect(el), from: from[i] }));
+    pairs.forEach((p) => { p.el.style.visibility = 'hidden'; });
+    const flyers = pairs.map((p, i) => flyer(p.from.r, p.r, p.from.src, imgOf(p.el), i * 30));
+    // everything else in the new view fades in around the flying images
+    if (toGallery) fade(scaler, MORPH_MS * 0.35, 500);
+    else {
+      grid.querySelectorAll<HTMLElement>('figcaption').forEach((c) => fade(c, MORPH_MS * 0.6, 300));
+      toEls.slice(n).forEach((el) => fade(el, MORPH_MS * 0.35, 500)); // shots with no gallery partner fade in
+    }
+    await Promise.all(flyers.map((f) => f.getAnimations()[0]?.finished));
+    pairs.forEach((p) => { p.el.style.visibility = ''; });
+    flyers.forEach((f) => f.remove());
+    busy = false;
+  }
+  tabs.forEach((t) => t.addEventListener('click', () => morph(t.dataset.view!)));
   build(); intro = false; requestAnimationFrame(tick);
 
   // leaving the page (client-side navigation): stop the animation loop
