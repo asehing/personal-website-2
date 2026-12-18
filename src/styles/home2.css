@@ -109,10 +109,6 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .shot{aspect-ratio:194/203;padding:3px;border:1px solid var(--line);border-radius:4.6px}
 .shot .in{display:block;width:100%;height:100%;border-radius:2.5px;overflow:hidden;background:#fff}
 .shot img{width:100%;height:100%;object-fit:cover}
-/* morph between Grid and Gallery: a floating copy of a shot/card (scripts/home2.ts) */
-.flyer{position:fixed;z-index:5;padding:3px;border:1px solid var(--line);border-radius:4.6px;background:#fff;pointer-events:none}
-.flyer .in{position:relative;display:block;width:100%;height:100%;border-radius:2.5px;overflow:hidden}
-.flyer img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .page[data-view=grid] .gal{display:none}
 .page[data-view=gallery] .grid{display:none}
 .page[data-view=grid] .work{flex:0 0 auto}
