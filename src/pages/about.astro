@@ -1,0 +1,25 @@
+---
+// About page (Figma "home - about", node 2290-5126). Reached from the underlined "Ase" on the home page.
+import Base from '../layouts/Base.astro';
+
+const RINGS = ['Intention', 'Restraint', 'Clarity']; // outer -> inner
+const DOING = ['Brand strategy and identity', 'Apps and digital products', 'Websites and online stores'];
+const EXPERIENCE = [
+  { title: 'Slab Pixel', role: 'UI Designer', when: 'Feb ‘25 - Now' },
+  { title: 'Visual Designer', role: 'Freelance', when: 'Jan ‘21 - Now' },
+  { title: 'Qaff Agency', role: 'Graphic & web designer', when: 'Jan ‘22 - Jan ‘24' },
+];
+---
+<Base title="About — Ase Hing, Visual Designer in Yogyakarta" description="Ase Hing is a visual designer in Yogyakarta working on brand identity, apps and websites.">
+  <section class="rings reveal" aria-label="Values">
+    {RINGS.map((r, i) => <div class={`ring r${i}`}><span>{r}</span></div>)}
+  </section>
+
+  <main class="profile">
+    <div class="blk reveal"><p class="lbl">About me</p><p class="txt">I'm Ase, a visual designer in Yogyakarta.<br />AI made drafts easy. Making them right is still the work, and that's the part I care about.</p></div>
+    <div class="blk reveal"><p class="lbl">What I do</p><ul class="doing">{DOING.map((d) => <li>{d}</li>)}</ul></div>
+    <div class="blk reveal"><p class="lbl">Work experience</p>
+      <ul class="exp">{EXPERIENCE.map((e) => <li><span><b>{e.title}</b><span>{e.role}</span></span><span class="when">{e.when}</span></li>)}</ul>
+    </div>
+  </main>
+</Base>
