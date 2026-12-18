@@ -40,9 +40,10 @@ button{font:inherit;color:inherit;letter-spacing:inherit}
 .menu{position:absolute;left:50%;top:calc(100% + 4px);z-index:5;display:flex;flex-direction:column;gap:6px;justify-content:space-between;width:106px;padding:4px;background:var(--panel);border:1px solid var(--line);border-radius:6px;
   font-size:13px;line-height:1;letter-spacing:0;opacity:0;visibility:hidden;transform:translate(-50%,-4px);transition:opacity .2s,transform .3s var(--ease),visibility 0s .2s}
 .menu>*{display:flex;align-items:center;justify-content:center;gap:6px;height:32px;border-radius:2px}
-.m-on{background:#27272a;border:1px solid #52525c;box-shadow:0 0 0 1px #262626;color:var(--panel);transition:background .2s}
-.m-on:hover{background:#18181b}
-.m-off{background:var(--chip);color:var(--dis);cursor:not-allowed}
+/* the hovered item is the active (dark) one and the other goes passive; with nothing hovered, Telegram is active */
+.menu>*{background:var(--chip);border:1px solid transparent;color:var(--dis);transition:background .2s,color .2s,border-color .2s,box-shadow .2s}
+.menu>*:hover,.menu>*:focus-visible,.menu:not(:has(>*:hover,>*:focus-visible)) .m-on{background:#27272a;border-color:#52525c;box-shadow:0 0 0 1px #262626;color:var(--panel)}
+.m-off{cursor:default}
 .contact:hover .menu,.contact:focus-within .menu{opacity:1;visibility:visible;transform:translate(-50%,0);transition-delay:0s}
 .contact::after{content:"";position:absolute;left:-8px;right:-8px;top:100%;height:8px} /* hover bridge to the menu */
 
