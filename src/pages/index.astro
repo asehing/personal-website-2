@@ -5,11 +5,11 @@ import { social, home, works, sized, spring } from '../lib/content';
 const HOME = '/';
 const OLD_SITE = 'https://asehing.vercel.app'; // contact + case-study pages still live on the old site (repo asehing/asehing-site)
 const NETS = [['instagram', 'Instagram'], ['x', 'X'], ['dribbble', 'Dribbble'], ['behance', 'Behance'], ['linkedin', 'LinkedIn']].filter(([k]) => social[k]);
-const quick = spring(0.3, 0.3); // copy button / social icons: same spring as the old Home
+const quick = spring(0.3, 0.3); // copy button / social icons / avatar tilt: same spring as version 1
+const slow = spring(0.8, 0.3); // About hover stickers: same spring as the version-1 hover reveals
 const SIZES = { landscape: 207, square: 157, portrait: 126 };
 
 // Copy from the Figma design (home - gallery / home - grid). Not in the CMS yet.
-const ABOUT = ["A mockup can look perfect and still fail once it's real.", "That gap is my job. AI made the draft cheap; taste didn't. I'm Ase, a visual designer in Yogyakarta — designing, building, and fixing until it works."];
 const SERVICE = ['Brand identities, campaigns, social media, and UI/UX —', 'one visual language, from logo to screens.', 'AI does the volume; I do the judgment.'];
 const GRID = [
   { name: 'Arcania', imgs: ['arcania-1', 'arcania-2'] },
@@ -26,7 +26,7 @@ const GRID = [
   <title>Ase Hing — Freelance Visual Designer | Brand Identity, Social Media, UI/UX</title>
   <meta name="description" content="Selected work by Ase Hing, freelance visual designer: logo &amp; brand identity, social media design, and UI/UX." />
 </head>
-<body style={`--sp-quick:${quick.easing};--sp-quick-ms:${quick.ms}ms`}>
+<body style={`--sp-quick:${quick.easing};--sp-quick-ms:${quick.ms}ms;--sp-slow:${slow.easing};--sp-slow-ms:${slow.ms}ms`}>
 <div class="page" id="page" data-view="gallery">
 
   <header class="top">
@@ -52,7 +52,7 @@ const GRID = [
   </header>
 
   <section class="about" aria-label="About">
-    <div class="blk"><p class="lbl">About me</p><p class="txt">{ABOUT.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p></div>
+    <div class="blk"><p class="lbl">About me</p><p class="txt">A mockup can look perfect and still fail once it's real.<br />That gap is my job. AI made the draft cheap; taste didn't. I'm <span class="rv" tabindex="0">Ase<span class="stk stk-ase" aria-hidden="true"><img src="/_home2/stk-ase.webp" alt="" width="32" height="32" /></span></span>, a <span class="rv" tabindex="0">visual designer<span class="stk stk-designer" aria-hidden="true"><img src="/_home2/stk-designer.webp" alt="" width="32" height="32" /></span></span> in Yogyakarta — designing, building, and fixing until it works.</p></div>
     <div class="blk"><p class="lbl">Service</p><p class="txt">{SERVICE.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p></div>
   </section>
 
