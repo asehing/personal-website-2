@@ -3,13 +3,27 @@ import Base from '../layouts/Base.astro';
 import { works, sized } from '../lib/content';
 import { PROJECTS, workHref } from '../lib/projects';
 
-const OLD_SITE = 'https://asehing.vercel.app'; // contact + case-study pages still live on the old site (repo asehing/asehing-site)
+// structured data carried over from the old site's home page (seo.mjs in asehing/asehing-site)
+const DESC = 'Freelance visual designer in Sleman, Yogyakarta, Indonesia, available for remote projects worldwide: logo & brand identity, social media design, and UI/UX design. Jasa desain logo, branding, social media, dan UI/UX.';
+const PERSON = {
+  '@context': 'https://schema.org', '@type': 'Person', name: 'Ase Hing', url: 'https://asehing.com', jobTitle: 'Visual Designer',
+  homeLocation: { '@type': 'Place', address: { '@type': 'PostalAddress', addressLocality: 'Sleman', addressRegion: 'Special Region of Yogyakarta', addressCountry: 'ID' } },
+  areaServed: ['Sleman', 'Yogyakarta', 'Indonesia', 'Worldwide (remote)'], knowsLanguage: ['en', 'id'],
+  hasOfferCatalog: { '@type': 'OfferCatalog', name: 'Layanan', itemListElement: [
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Logo & brand identity design (desain logo dan branding)', description: 'Logo and visual identity for brands and businesses, delivered remotely. Logo, brand identity, dan identitas visual.', provider: { '@type': 'Person', name: 'Ase Hing' } } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'Social media design (desain social media)', description: 'Instagram feed design, posts, carousels, stories, and content templates. Desain feed dan konten media sosial.', provider: { '@type': 'Person', name: 'Ase Hing' } } },
+    { '@type': 'Offer', itemOffered: { '@type': 'Service', name: 'UI/UX design (desain UI/UX)', description: 'Interface and user experience design for websites and apps. Desain antarmuka website dan aplikasi.', provider: { '@type': 'Person', name: 'Ase Hing' } } },
+  ] },
+  description: DESC,
+  knowsAbout: ['Visual design', 'Logo design', 'Branding', 'Social media design', 'UI/UX design'],
+  sameAs: ['https://dribbble.com/hoasehing', 'https://www.behance.net/hoasehing', 'https://www.instagram.com/yanto.visual/', 'https://www.linkedin.com/in/hoase-hing-b38b4b245/', 'https://x.com/softboyy41'],
+};
 const SIZES = { landscape: 207, square: 157, portrait: 126 };
 
 // Copy from the Figma design (home - gallery / home - grid). Not in the CMS yet.
 const SERVICE = ['Brand identities, campaigns, social media, and UI/UX —', 'one visual language, from logo to screens.', 'AI does the volume; I do the judgment.'];
 ---
-<Base title="Ase Hing — Freelance Visual Designer | Brand Identity, Social Media, UI/UX" description="Selected work by Ase Hing, freelance visual designer: logo &amp; brand identity, social media design, and UI/UX." view="gallery">
+<Base title="Ase Hing — Freelance Visual Designer | Brand Identity, Social Media, UI/UX" description={DESC} view="gallery" jsonld={PERSON}>
   <section class="about" aria-label="About">
     <div class="blk reveal"><p class="lbl">About me</p><p class="txt">A mockup can look perfect and still fail once it's real.<br />That gap is my job. AI made the draft cheap; taste didn't. I'm <a class="rv" href="/about">Ase<span class="stk stk-ase" aria-hidden="true"><img src="/_home2/stk-ase.webp" alt="" width="32" height="32" /></span></a>, a <span class="rv" tabindex="0">visual designer<span class="stk stk-designer" aria-hidden="true"><img src="/_home2/stk-designer.webp" alt="" width="32" height="32" /></span></span> in Yogyakarta — designing, building, and fixing until it works.</p></div>
     <div class="blk reveal"><p class="lbl">Service</p><p class="txt">{SERVICE.map((l, i) => <>{i > 0 && <br />}{l}</>)}</p></div>
@@ -25,16 +39,15 @@ const SERVICE = ['Brand identities, campaigns, social media, and UI/UX —', 'on
       <div class="canvas" id="canvas" aria-hidden="true"><div class="measure"></div><div class="scaler"></div></div>
       <ul class="works" id="works" aria-label="Selected work">
         {works.map((w, i) => {
-          const Tag = w.caseStudy ? 'a' : 'div';
           return (
             <li class={`card ${w.format}`}>
-              <Tag class="card-in" href={w.caseStudy ? `${OLD_SITE}/work/${w.slug}` : undefined} draggable="false">
+              <div class="card-in" draggable="false">
                 <span class="frame">
                   <img src={sized(w.image, 512)} srcset={`${sized(w.image, 512)} 512w, ${sized(w.image, 1024)} 1024w`}
                     sizes={`${SIZES[w.format]}px`} alt="" data-full={sized(w.image, 1024)} data-title={w.title} width="512" decoding="async" loading={i < 6 ? undefined : 'lazy'} draggable="false" />
                 </span>
                 <span class="cap"><b>{w.title}</b></span>
-              </Tag>
+              </div>
             </li>
           );
         })}

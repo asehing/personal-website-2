@@ -4,10 +4,11 @@ import '../styles/home2.css';
 import { ClientRouter } from 'astro:transitions';
 import { social, home, spring } from '../lib/content';
 
-interface Props { title: string; description: string; view?: string }
-const { title, description, view } = Astro.props;
+interface Props { title: string; description: string; view?: string; jsonld?: object }
+const { title, description, view, jsonld } = Astro.props;
 const HOME = '/';
-const OLD_SITE = 'https://asehing.vercel.app'; // contact + case-study pages still live on the old site (repo asehing/asehing-site)
+const canonical = new URL(Astro.url.pathname.replace(/\.html$/, '').replace(/\/?index$/, '').replace(/\/$/, '') || '/', Astro.site).href.replace(/\/$/, '');
+const OG = new URL('/og.jpg', Astro.site).href;
 const NETS = [['instagram', 'Instagram'], ['x', 'X'], ['dribbble', 'Dribbble'], ['behance', 'Behance'], ['linkedin', 'LinkedIn']].filter(([k]) => social[k]);
 const quick = spring(0.3, 0.3); // copy button / social icons / avatar tilt: same spring as version 1
 const slow = spring(0.8, 0.3); // About hover stickers: same spring as the version-1 hover reveals
@@ -17,9 +18,23 @@ const slow = spring(0.8, 0.3); // About hover stickers: same spring as the versi
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <meta name="robots" content="noindex" />
   <title>{title}</title>
   <meta name="description" content={description} />
+  <meta name="robots" content="max-image-preview:large" />
+  <link rel="canonical" href={canonical} />
+  <link rel="icon" href="/favicon.png" type="image/png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:title" content={title} />
+  <meta property="og:description" content={description} />
+  <meta property="og:image" content={OG} />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content={title} />
+  <meta name="twitter:description" content={description} />
+  <meta name="twitter:image" content={OG} />
+  {jsonld && <script type="application/ld+json" set:html={JSON.stringify(jsonld)} />}
   <ClientRouter fallback="swap" />
   <!-- first visit of the session: cover the page with the loader from the very first paint (scripts/loader.ts) -->
   <script is:inline>try{if(!sessionStorage.getItem('h2-seen')&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.documentElement.classList.add('loading')}catch(e){}</script>
@@ -43,7 +58,7 @@ const slow = spring(0.8, 0.3); // About hover stickers: same spring as the versi
         <time class="clock" id="clock" datetime=""><span id="clock-t">10.41</span> <small id="clock-p">AM</small></time>
         <span class="sep" aria-hidden="true"></span>
         <div class="contact">
-          <a class="btn" href={`${OLD_SITE}/contact`} aria-haspopup="true">Contact</a>
+          <button class="btn" type="button" aria-haspopup="true">Contact</button>
           <div class="menu">
             <a class="m-on" href={social.telegram || '#'} target="_blank" rel="noopener noreferrer">
               <svg viewBox="0 0 512 512" width="10" height="10" aria-hidden="true"><path fill="currentColor" d="M256 8C119 8 8 119 8 256s111 248 248 248 248-111 248-248S393 8 256 8zm121.8 169.9l-40.7 191.8c-3 13.6-11.1 16.9-22.4 10.5l-62-45.7-29.9 28.8c-3.3 3.3-6.1 6.1-12.5 6.1l4.4-63.1 114.9-103.8c5-4.4-1.1-6.9-7.7-2.5l-142 89.4-61.2-19.1c-13.3-4.2-13.6-13.3 2.8-19.7l239.1-92.2c11.1-4 20.8 2.7 17.2 19.5z"/></svg>Telegram</a>
