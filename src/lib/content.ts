@@ -1,4 +1,4 @@
-// Reads the site content: content/pages/{home,social}.yml, content/categories.json, content/work/*.md (copied from the old site's CMS)
+// Reads the site content: content/pages/{home,social}.yml, content/categories.json, content/work/*.md (all edited in Pages CMS, see .pages.yml)
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
@@ -28,8 +28,8 @@ const label = (c: string) => (c === 'UIX' ? 'UI/UX' : c);
 export const filters = [{ key: 'all', label: 'All' }, ...cats.filter((c) => c.name !== 'Case Study' && works.some((w) => w.category === c.name)).map((c) => ({ key: c.name, label: label(c.name) }))];
 export const categoryLabel = label;
 
-// work images live in public/work/_s512 and _s1024 as WebP
-export const sized = (src: string, w: number) => src.replace(/([^/]+)$/, `_s${w}/$1.webp`);
+// work images live in public/work/_s512 and _s1024 as WebP (made by scripts/images.mjs); encoded so a file name with spaces survives srcset
+export const sized = (src: string, w: number) => encodeURI(src.replace(/([^/]+)$/, `_s${w}/$1.webp`));
 
 // Framer's spring({duration, bounce}) as a CSS linear() easing, so hover animations feel like the old Home.
 export function spring(duration: number, bounce: number) {

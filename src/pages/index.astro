@@ -62,10 +62,10 @@ const SERVICE = ['Brand identities, campaigns, social media, and UI/UX —', 'on
     <div class="grid" id="grid" hidden>
       {PROJECTS.map((p) => { const Row = workHref(p) ? 'a' : 'div'; return (
         <Row class="g-row reveal" href={workHref(p)}>
-          {p.imgs.map((img, i) => (
+          {p.grid.map((img, i) => (
             <figure class="g-col">
               <figcaption><span>{i === 0 ? p.name : ''}</span><span>{i + 1}</span></figcaption>
-              <div class="shot"><span class="in"><img src={`/_home2/grid/${img}.webp`} alt={`${p.name} — ${i + 1}`} width="375" height="394" loading="lazy" decoding="async" /></span></div>
+              <div class="shot"><span class="in"><img src={img} alt={`${p.name} — ${i + 1}`} width="375" height="394" loading="lazy" decoding="async" /></span></div>
             </figure>
           ))}
         </Row>

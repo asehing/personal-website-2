@@ -3,12 +3,16 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "images": "node scripts/images.mjs",
+    "predev": "node scripts/images.mjs",
     "dev": "astro dev",
+    "prebuild": "node scripts/images.mjs",
     "build": "astro build",
     "preview": "astro preview"
   },
   "dependencies": {
     "astro": "^7.4.2",
+    "sharp": "^0.35.6",
     "yaml": "^2.6.0"
   }
 }

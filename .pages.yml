@@ -1,0 +1,132 @@
+# Pages CMS config for asehing.com (Personal Website 2) — https://pagescms.org/docs/configuration/
+# Saving in the CMS commits to `main`; Vercel then rebuilds and the change is live in about a minute.
+# Uploaded images go to media/ (not served as-is). At build, scripts/images.mjs turns them into WebP under public/,
+# so PNG, JPG and WebP all work. If an image is missing, the build stops and the live site stays as it was.
+
+media:
+  - name: gallery
+    label: Gallery images
+    input: media/work
+    output: /work
+    extensions: [png, jpg, jpeg, webp, avif]
+    rename: safe
+  - name: case-studies
+    label: Case study images
+    input: media/case-studies
+    output: /case-studies
+    extensions: [png, jpg, jpeg, webp, avif]
+    rename: safe
+
+content:
+  # ---------- Home: Gallery view (draggable cards) ----------
+  - name: work
+    label: Gallery
+    type: collection
+    path: content/work
+    filename: "{fields.slug}.md"
+    format: yaml-frontmatter
+    view:
+      fields: [image, title, format]
+      primary: title
+      sort: [slug, title]
+      default:
+        sort: slug
+        order: asc
+      search: [title]
+    fields:
+      - { name: title, label: Title, type: string, required: true, description: "Shown as the title when the card is opened (lightbox)." }
+      - name: slug
+        label: File name
+        type: string
+        required: true
+        description: "Cards are ordered by this name (project-01, project-02, …). Lowercase letters, numbers and hyphens only."
+        pattern:
+          regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          message: "Lowercase letters, numbers and hyphens only."
+      - name: image
+        label: Image
+        type: image
+        required: true
+        description: "PNG, JPG or WebP, at least 1024 px wide. It is converted to WebP automatically."
+        options: { media: gallery }
+      - name: format
+        label: Card shape
+        type: select
+        required: true
+        description: "Landscape (4:3), Square (1:1) or Portrait (4:5). Pick the one closest to the image; it is cropped to fit."
+        options:
+          values: [Landscape, Square, Portrait]
+        default: Landscape
+
+  # ---------- Home: Grid view + case study pages (/work/<slug>) ----------
+  - name: case-studies
+    label: Case studies
+    type: collection
+    path: content/case-studies
+    filename: "{fields.slug}.md"
+    format: yaml-frontmatter
+    view:
+      fields: [cover, name, year, order]
+      primary: name
+      sort: [order, name]
+      default:
+        sort: order
+        order: asc
+      search: [name]
+    fields:
+      - { name: name, label: Brand name, type: string, required: true, description: "Shown in the Grid row, as “Brand” on the page, and as “Next project”." }
+      - name: slug
+        label: Slug
+        type: string
+        required: true
+        description: "The page address: soma → asehing.com/work/soma. Lowercase letters, numbers and hyphens. Don’t change it once the page is live."
+        pattern:
+          regex: "^[a-z0-9]+(-[a-z0-9]+)*$"
+          message: "Lowercase letters, numbers and hyphens only."
+      - { name: order, label: Order, type: number, required: true, description: "Position in the Grid (1 = top). “Next project” follows this order.", options: { min: 1 } }
+      - { name: year, label: Year, type: string, required: true, description: "E.g. 2026." }
+      - name: grid
+        label: Grid images (2)
+        type: image
+        required: true
+        description: "The two images in this project’s Grid row (shown at 375 × 394)."
+        options: { media: case-studies, multiple: { max: 2 }, unique: true }
+      - name: cover
+        label: Cover
+        type: image
+        required: true
+        description: "Top image of the page (shown at 398 × 404)."
+        options: { media: case-studies }
+      - { name: about, label: About project, type: text, description: "Leave empty to hide the block." }
+      - { name: idea, label: The idea, type: text, description: "First line is the headline, a new line starts the text below it. Leave empty to hide." }
+      - { name: question, label: The question, type: text, description: "Same as The idea: headline on the first line. Leave empty to hide." }
+      - name: shots
+        label: Images
+        type: image
+        required: true
+        description: "The page’s image grid, two per row, in this order (4:3, shown at 792 × 594). An odd last image is centred."
+        options: { media: case-studies, multiple: true }
+
+  # ---------- Footer & contact ----------
+  - name: home
+    label: Footer
+    type: file
+    path: content/pages/home.yml
+    format: yaml
+    fields:
+      - { name: footer_cta, label: "Footer text (Drop me a line at …)", type: string }
+      - { name: email, label: Email, type: string, required: true, description: "Shown in the footer, with the copy button." }
+
+  - name: social
+    label: Links
+    type: file
+    path: content/pages/social.yml
+    format: yaml
+    fields:
+      - { name: booking, label: "Book a Call (Contact menu)", type: string, description: "E.g. https://cal.com/ase-1/15min" }
+      - { name: telegram, label: "Telegram (Contact menu)", type: string, description: "E.g. https://t.me/asehing" }
+      - { name: instagram, label: Instagram, type: string, description: "Footer icons. Start with https:// — leave empty to hide an icon." }
+      - { name: x, label: X, type: string }
+      - { name: dribbble, label: Dribbble, type: string }
+      - { name: behance, label: Behance, type: string }
+      - { name: linkedin, label: LinkedIn, type: string }
